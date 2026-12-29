@@ -4,3 +4,5 @@
 /go.mod text eol=lf
 /go.sum text eol=lf
 skills/edr-bypass-re/ export-ignore
+
+deploy/caprover/*.sh text eol=lf

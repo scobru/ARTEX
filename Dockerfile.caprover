@@ -1,0 +1,16 @@
+# Single-container build for CapRover: panel + PostgreSQL, no runner and no
+# Docker socket. See deploy/caprover/README.md for what this mode gives up.
+FROM ghcr.io/baarai/artex:0.7.2
+# ARTEX needs PostgreSQL 16+; bookworm ships 15, so add the official PGDG repo.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-common \
+    && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
+    && apt-get install -y --no-install-recommends postgresql-16 \
+    && rm -rf /var/lib/apt/lists/* \
+    && usermod -d /persist/data/exec-home artex-exec \
+    && find / -xdev -perm /6000 -type f -exec chmod a-s {} +
+COPY deploy/caprover/start.sh /app/caprover.sh
+ENV ARTEX_SANDBOX=off \
+    ARTEX_JWT_KEY_DIR=/persist/keys
+EXPOSE 80
+ENTRYPOINT ["/bin/sh", "/app/caprover.sh"]
+CMD ["-addr", ":80", "-proxy", "127.0.0.1:8788", "-data", "/persist/data"]
